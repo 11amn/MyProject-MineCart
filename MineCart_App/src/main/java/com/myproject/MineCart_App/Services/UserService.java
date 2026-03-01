@@ -1,5 +1,6 @@
 package com.myproject.MineCart_App.Services;
 
+import com.myproject.MineCart_App.Entities.Role;
 import com.myproject.MineCart_App.Entities.User;
 import com.myproject.MineCart_App.Repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,19 +14,23 @@ public class UserService {
     private final BCryptPasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserService(UserRepository userRepo) {
+    public UserService(UserRepository userRepo, BCryptPasswordEncoder passwordEncoder) {
         this.userRepo = userRepo;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
     public User registerUser(User user) {
+
         if (userRepo.findByusername(user.getUsername()).isPresent()) {
             throw new RuntimeException("Username already exists");
         }
 
-        if(userRepo.findByEmail(user.getEmail()).isPresent()) {
+        if (userRepo.findByEmail(user.getEmail()).isPresent()) {
             throw new RuntimeException("Email already exists");
         }
+
+        // ✅ SET DEFAULT ROLE HERE
+        user.setRole(Role.CUSTOMER);
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
