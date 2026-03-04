@@ -1,10 +1,9 @@
 package com.myproject.MineCart_App.Controllers;
 
-
-
 import com.myproject.MineCart_App.Entities.User;
 import com.myproject.MineCart_App.Repositories.UserRepository;
 import com.myproject.MineCart_App.Services.CartService;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,19 +23,29 @@ public class CartController {
     @Autowired
     private UserRepository userRepository;
 
-    // Fetch all cart items for the user (based on username)
+    // ✅ Fetch all cart items
     @GetMapping("/items")
     public ResponseEntity<Map<String, Object>> getCartItems(HttpServletRequest request) {
 
-        // Fetch authenticated user from filter
-         User user = (User) request.getAttribute("authenticatedUser");
+        User user = (User) request.getAttribute("authenticatedUser");
 
-        // Call the service to get cart items for the user
         Map<String, Object> cartItems = cartService.getCartItems(user.getUserId());
 
         return ResponseEntity.ok(cartItems);
     }
 
+    // ✅ NEW ENDPOINT → used by CustomerHome.jsx
+    @GetMapping("/count")
+    public ResponseEntity<Map<String, Integer>> getCartCount(HttpServletRequest request) {
+
+        User user = (User) request.getAttribute("authenticatedUser");
+
+        int count = cartService.getCartCount(user.getUserId());
+
+        return ResponseEntity.ok(Map.of("count", count));
+    }
+
+    // ✅ Update quantity
     @PutMapping("/update")
     public ResponseEntity<Void> updateCartItemQuantity(@RequestBody Map<String, Object> request) {
 
@@ -44,30 +53,55 @@ public class CartController {
         int productId = (int) request.get("productId");
         int quantity = (int) request.get("quantity");
 
-        // Fetch the user using username
-        User user = userRepository.findByusername(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() ->
                         new IllegalArgumentException("User not found with username: " + username));
 
-        // Update the cart item quantity
         cartService.updateCartItemQuantity(user.getUserId(), productId, quantity);
 
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
+    // ✅ Delete item
     @DeleteMapping("/delete")
     public ResponseEntity<Void> deleteCartItem(@RequestBody Map<String, Object> request) {
 
         String username = (String) request.get("username");
         int productId = (int) request.get("productId");
 
-        // Fetch the user using username
-        User user = userRepository.findByusername(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() ->
                         new IllegalArgumentException("User not found with username: " + username));
 
-        // Delete the cart item
         cartService.deleteCartItem(user.getUserId(), productId);
+
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PostMapping("/add")
+    public ResponseEntity<?> addToCart(@RequestBody Map<String, Object> request,
+                                       HttpServletRequest httpRequest) {
+
+        try {
+
+            User user = (User) httpRequest.getAttribute("authenticatedUser");
+
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("error", "Unauthorized"));
+            }
+
+            int productId = (int) request.get("productId");
+            int quantity = (int) request.getOrDefault("quantity", 1);
+
+            cartService.addToCart(user.getUserId(), productId, quantity);
+
+            return ResponseEntity.ok(Map.of("message", "Product added to cart"));
+
+        } catch (Exception e) {
+
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", e.getMessage()));
+        }
     }
 }

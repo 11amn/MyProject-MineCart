@@ -93,7 +93,7 @@ public class AuthenticationFilter implements Filter {
                     authService.extractUsername(token);
 
             Optional<User> userOptional =
-                    userRepository.findByusername(username);
+                    userRepository.findByUsername(username);
 
             if (userOptional.isEmpty()) {
                 sendErrorResponse(

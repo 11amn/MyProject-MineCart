@@ -6,6 +6,7 @@ import com.myproject.MineCart_App.Entities.ProductImage;
 import com.myproject.MineCart_App.Repositories.CategoryRepository;
 import com.myproject.MineCart_App.Repositories.ProductImageRepository;
 import com.myproject.MineCart_App.Repositories.ProductRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +26,7 @@ public class ProductService {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    // Fetch products by category
     public List<Product> getProductsByCategory(String categoryName) {
 
         if (categoryName != null && !categoryName.isEmpty()) {
@@ -34,15 +36,15 @@ public class ProductService {
             if (categoryOpt.isPresent()) {
                 Category category = categoryOpt.get();
                 return productRepository.findByCategory_CategoryId(category.getCategoryId());
-            } else {
-                throw new RuntimeException("Category not found");
             }
 
-        } else {
-            return productRepository.findAll();
+            throw new RuntimeException("Category not found");
         }
+
+        return productRepository.findAll();
     }
 
+    // Fetch product image URLs
     public List<String> getProductImages(Integer productId) {
 
         List<ProductImage> productImages =

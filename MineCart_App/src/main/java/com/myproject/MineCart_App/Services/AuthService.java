@@ -32,11 +32,12 @@ public class AuthService {
     @Autowired
     public AuthService(UserRepository userRepository,
                        JWTTokenRepository jwtTokenRepository,
+                       BCryptPasswordEncoder passwordEncoder,
                        @Value("${jwt.secret}") String jwtSecret) {
 
         this.userRepository = userRepository;
         this.jwtTokenRepository = jwtTokenRepository;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
 
         if (jwtSecret.getBytes(StandardCharsets.UTF_8).length < 64) {
             throw new IllegalArgumentException(

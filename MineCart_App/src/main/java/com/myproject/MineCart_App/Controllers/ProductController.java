@@ -3,16 +3,14 @@ package com.myproject.MineCart_App.Controllers;
 import com.myproject.MineCart_App.Entities.Product;
 import com.myproject.MineCart_App.Entities.User;
 import com.myproject.MineCart_App.Services.ProductService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/products")
@@ -28,7 +26,6 @@ public class ProductController {
 
         try {
 
-            // Retrieve authenticated user from the request attribute set by the filter
             User authenticatedUser = (User) request.getAttribute("authenticatedUser");
 
             if (authenticatedUser == null) {
@@ -36,35 +33,35 @@ public class ProductController {
                         .body(Map.of("error", "Unauthorized access"));
             }
 
-            // Fetch products based on the category filter
             List<Product> products = productService.getProductsByCategory(category);
 
-            // Build the response
             Map<String, Object> response = new HashMap<>();
 
-            // Add user info
             Map<String, String> userInfo = new HashMap<>();
             userInfo.put("name", authenticatedUser.getUsername());
             userInfo.put("role", authenticatedUser.getRole().name());
+
             response.put("user", userInfo);
 
-            // Add product details
             List<Map<String, Object>> productList = new ArrayList<>();
 
             for (Product product : products) {
 
                 Map<String, Object> productDetails = new HashMap<>();
-                productDetails.put("product_id", product.getProductId());
+
+                productDetails.put("productId", product.getProductId());
                 productDetails.put("name", product.getName());
                 productDetails.put("description", product.getDescription());
                 productDetails.put("price", product.getPrice());
                 productDetails.put("stock", product.getStock());
 
-                // Fetch product images
                 List<String> images =
                         productService.getProductImages(product.getProductId());
 
-                productDetails.put("images", images);
+                // Return first image as imageUrl for frontend
+                String imageUrl = (!images.isEmpty()) ? images.get(0) : null;
+
+                productDetails.put("imageUrl", imageUrl);
 
                 productList.add(productDetails);
             }
@@ -74,6 +71,7 @@ public class ProductController {
             return ResponseEntity.ok(response);
 
         } catch (RuntimeException e) {
+
             return ResponseEntity.badRequest()
                     .body(Map.of("error", e.getMessage()));
         }

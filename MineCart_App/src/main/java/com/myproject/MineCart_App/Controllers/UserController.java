@@ -3,9 +3,9 @@ package com.myproject.MineCart_App.Controllers;
 import com.myproject.MineCart_App.Entities.Role;
 import com.myproject.MineCart_App.Entities.User;
 import com.myproject.MineCart_App.Services.UserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -15,13 +15,10 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public UserController(UserService userService,
-                          PasswordEncoder passwordEncoder) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @PostMapping("/register")
@@ -29,10 +26,7 @@ public class UserController {
 
         try {
 
-
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-
+            // Set default role if not provided
             if (user.getRole() == null) {
                 user.setRole(Role.CUSTOMER);
             }
