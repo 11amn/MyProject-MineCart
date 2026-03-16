@@ -34,7 +34,7 @@ public class CartController {
         return ResponseEntity.ok(cartItems);
     }
 
-    // ✅ NEW ENDPOINT → used by CustomerHome.jsx
+    // ✅ Cart Count
     @GetMapping("/count")
     public ResponseEntity<Map<String, Integer>> getCartCount(HttpServletRequest request) {
 
@@ -62,22 +62,25 @@ public class CartController {
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    // ✅ Delete item
+    // ✅ FIXED DELETE ITEM (now uses authenticated user)
     @DeleteMapping("/delete")
-    public ResponseEntity<Void> deleteCartItem(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<Void> deleteCartItem(@RequestBody Map<String, Object> request,
+                                               HttpServletRequest httpRequest) {
 
-        String username = (String) request.get("username");
+        User user = (User) httpRequest.getAttribute("authenticatedUser");
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         int productId = (int) request.get("productId");
-
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found with username: " + username));
 
         cartService.deleteCartItem(user.getUserId(), productId);
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
+    // ✅ Add to cart
     @PostMapping("/add")
     public ResponseEntity<?> addToCart(@RequestBody Map<String, Object> request,
                                        HttpServletRequest httpRequest) {
